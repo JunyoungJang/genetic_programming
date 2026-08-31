@@ -60,6 +60,33 @@ test_rng_is_reproducible(void)
 	CHECK(gp_rng_u32(&a) != gp_rng_u32(&b));
 }
 
+/*
+ * The Java engine uses the same PCG32 construction and pins the same values,
+ * so drift in either implementation shows up in both test suites.
+ */
+static void
+test_rng_matches_reference(void)
+{
+	static const int32_t EXPECTED[] = {
+		-881621216, -786293727, -754300823, -1876572578,
+		-815464823, 1971234469, 1351393083, 267883417,
+	};
+	GpRng rng;
+	double first;
+	double second;
+	size_t i;
+
+	gp_rng_seed(&rng, 42);
+	for (i = 0; i < sizeof(EXPECTED) / sizeof(EXPECTED[0]); i++)
+		CHECK((int32_t)gp_rng_u32(&rng) == EXPECTED[i]);
+
+	gp_rng_seed(&rng, 7);
+	first = gp_rng_double(&rng);
+	second = gp_rng_double(&rng);
+	CHECK_NEAR(first, 0.045860798136809766, 1e-15);
+	CHECK_NEAR(second, 0.97260743096213009, 1e-15);
+}
+
 static void
 test_rng_ranges(void)
 {
@@ -717,6 +744,7 @@ main(void)
 {
 	static const TestCase tests[] = {
 		{ "rng is reproducible", test_rng_is_reproducible },
+		{ "rng matches the Java implementation", test_rng_matches_reference },
 		{ "rng respects its ranges", test_rng_ranges },
 		{ "primitives are protected", test_protected_primitives },
 		{ "function set parsing", test_function_set_parsing },

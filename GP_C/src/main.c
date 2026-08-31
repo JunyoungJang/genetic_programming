@@ -58,6 +58,14 @@ print_solution(const GpConfig *cfg, const GpDataset *train, const GpRunResult *r
 	else
 		printf("%s\n", text);
 
+	printf("  train %s %.6g", gp_metric_name(cfg->metric), result->train_error);
+	if (!isnan(result->test_error))
+		printf("   test %s %.6g", gp_metric_name(cfg->metric), result->test_error);
+	printf("   size %d   depth %d", result->size, result->depth);
+	if (gp_tree_size(pretty) < result->size)
+		printf("   (%d nodes once simplified)", gp_tree_size(pretty));
+	printf("\n");
+
 	free(text);
 	gp_tree_free(pretty);
 }
@@ -164,10 +172,6 @@ main(int argc, char **argv)
 		}
 
 		print_solution(&cfg, &train, &result);
-		printf("  train %s %.6g", gp_metric_name(cfg.metric), result.train_error);
-		if (!isnan(result.test_error))
-			printf("   test %s %.6g", gp_metric_name(cfg.metric), result.test_error);
-		printf("   size %d   depth %d\n", result.size, result.depth);
 
 		if (cfg.show_history) {
 			int g;

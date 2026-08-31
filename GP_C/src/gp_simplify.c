@@ -93,6 +93,13 @@ gp_simplify(GpNode *root)
 		 */
 		if (gp_tree_equal(root->child[0], root->child[1]))
 			return replace_with_const(root, 1.0);
+		/*
+		 * A divisor inside the protected guard band always yields 1,
+		 * whatever the numerator evaluates to.
+		 */
+		if (root->child[1]->kind == GP_NODE_CONST &&
+		    fabs(root->child[1]->value) < 1e-9)
+			return replace_with_const(root, 1.0);
 		break;
 	case GP_FN_MIN:
 	case GP_FN_MAX:
