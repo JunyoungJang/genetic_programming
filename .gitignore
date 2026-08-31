@@ -1,0 +1,10 @@
+# C build artefacts
+build/
+*.o
+GP_C/gp
+input_generator/gpgen
+
+# Java build artefacts
+GP_Java/build/
+*.class
+*.jar
